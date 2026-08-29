@@ -73,7 +73,7 @@ export const validateUpdateProfile = (req, res, next) => {
 };
 
 export const validateUsernameAvailability = (req, res, next) => {
-  const { username } = req.body;
+  const { username } = req.query.username ? req.query : req.body;
 
   if (username === undefined) {
     throw new ApiError(400, 'Username is required');
@@ -95,6 +95,7 @@ export const validateUsernameAvailability = (req, res, next) => {
 
   validateUsernameRules(trimmedUsername);
 
+  req.query.username = trimmedUsername;
   req.body.username = trimmedUsername;
 
   next();

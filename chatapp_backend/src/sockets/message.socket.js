@@ -9,6 +9,10 @@ import {
   deleteMessage,
   typingStart,
   typingStop,
+  delivered,
+  read,
+  addReaction,
+  removeReaction,
 } from "../socketControllers/message.socket.controller.js";
 
 const registerMessageEvents = (socket) => {
@@ -37,6 +41,11 @@ const registerMessageEvents = (socket) => {
     SOCKET_EVENTS.MESSAGE.TYPING_STOP,
     socketEventHandler(socket, typingStop)
   );
+
+  socket.on(SOCKET_EVENTS.MESSAGE.DELIVERED, socketEventHandler(socket, delivered));
+  socket.on(SOCKET_EVENTS.MESSAGE.READ, socketEventHandler(socket, read));
+  socket.on(SOCKET_EVENTS.MESSAGE.REACTION_ADD, socketEventHandler(socket, addReaction));
+  socket.on(SOCKET_EVENTS.MESSAGE.REACTION_REMOVE, socketEventHandler(socket, removeReaction));
 
 
   // Optional

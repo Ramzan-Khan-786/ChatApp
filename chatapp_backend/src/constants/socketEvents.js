@@ -62,6 +62,8 @@ export const SOCKET_EVENTS = {
 
         REACTION_REMOVED: "message:reaction_removed",
 
+        FETCH: "message:fetch",
+
     },
 
     PRESENCE: {

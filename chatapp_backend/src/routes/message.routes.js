@@ -11,6 +11,10 @@ import {
   fetchMessageController,
   editMessageController,
   deleteMessageController,
+  markDeliveredController,
+  markReadController,
+  reactController,
+  removeReactionController,
 } from '../controllers/message.controller.js';
 
 const router = express.Router();
@@ -37,5 +41,10 @@ router.delete(
   validateDeleteMessage,
   deleteMessageController
 );
+
+router.post('/:messageId/delivered', authMiddleware, validateDeleteMessage, markDeliveredController);
+router.post('/:messageId/read', authMiddleware, validateDeleteMessage, markReadController);
+router.post('/:messageId/reactions', authMiddleware, validateDeleteMessage, reactController);
+router.delete('/:messageId/reactions', authMiddleware, validateDeleteMessage, removeReactionController);
 
 export default router;

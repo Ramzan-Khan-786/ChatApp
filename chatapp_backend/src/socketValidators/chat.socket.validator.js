@@ -1,17 +1,20 @@
 import { z } from 'zod';
+import mongoose from 'mongoose';
+
+const id = z.string().refine((value) => mongoose.Types.ObjectId.isValid(value), 'Invalid ID');
 
 export const createChatSchema = z.object({
-  receiverId: z.string().min(1, 'Receiver ID is required'),
+  receiverId: id,
 });
 
 export const deleteChatSchema = z.object({
-  chatId: z.string().min(1, 'Chat ID is required'),
+  chatId: id,
 });
 
 export const joinChatSchema = z.object({
-  chatId: z.string().min(1, 'Chat ID is required'),
+  chatId: id,
 });
 
 export const leaveChatSchema = z.object({
-  chatId: z.string().min(1, 'Chat ID is required'),
+  chatId: id,
 });

@@ -2,14 +2,17 @@ import mongoose from 'mongoose';
 import env from './env.js';
 
 const connectDB = async () => {
-  try {
-    const connection = await mongoose.connect(env.MONGODB_URI);
-
-    console.log(`MongoDB Connected: ${connection.connection.host}`);
-  } catch (error) {
-    console.log(`Database Connection Failed: ${error.message}`);
-    process.exit(1);
+  if (!env.MONGODB_URI) {
+    throw new Error('MONGODB_URI is not configured');
   }
+
+  const connection = await mongoose.connect(env.MONGODB_URI, {
+    serverSelectionTimeoutMS: 10000,
+    maxPoolSize: 10,
+  });
+
+  console.log(JSON.stringify({ level: 'info', component: 'mongodb', host: connection.connection.host }));
+  return connection;
 };
 
 export default connectDB;

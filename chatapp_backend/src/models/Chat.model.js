@@ -22,14 +22,39 @@ const ChatSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    type: {
+      type: String,
+      enum: ['direct', 'group', 'community_channel'],
+      default: 'direct',
+    },
     groupName: {
       type: String,
       trim: true,
       default: null,
     },
+    groupAvatar: {
+      url: String,
+      publicId: String,
+    },
     groupAdmin: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
+      default: null,
+    },
+    admins: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    community: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Community',
       default: null,
     },
     createdBy: {
@@ -65,6 +90,14 @@ ChatSchema.index({
 });
 ChatSchema.index({
   isGroup: 1,
+  lastActivity: -1,
+});
+ChatSchema.index({
+  type: 1,
+  lastActivity: -1,
+});
+ChatSchema.index({
+  community: 1,
   lastActivity: -1,
 });
 ChatSchema.index({

@@ -6,13 +6,17 @@ import ApiError from '../utils/ApiError.js';
 import { sendOtp } from '../jobs/email.job.js';
 
 export const generateOtpService = async ({ email }) => {
+  if (!redisClient.isReady) throw new ApiError(503, 'OTP service is temporarily unavailable');
   const normalizedEmail = email.toLowerCase().trim();
 
   const isVerifiedUser = await User.findOne(
-    { email },
+    { email: normalizedEmail },
     { isEmailVerified: 1, _id: 0 }
   );
   if (!isVerifiedUser) {
+    throw new ApiError(404, 'User not found');
+  }
+  if (isVerifiedUser.isEmailVerified) {
     return {
       success: true,
       message: `Email is already verified`,
@@ -23,7 +27,7 @@ export const generateOtpService = async ({ email }) => {
 
   const hashedOtp = await bcrypt.hash(otp, 10);
 
-  const redisDB = await redisClient.set(`otp:${email}`, hashedOtp, {
+  const redisDB = await redisClient.set(`otp:${normalizedEmail}`, hashedOtp, {
     EX: 300,
   });
   if (redisDB != 'OK') {
@@ -41,21 +45,25 @@ export const generateOtpService = async ({ email }) => {
 };
 
 export const verifyOtpService = async ({ email, otp }) => {
+  if (!redisClient.isReady) throw new ApiError(503, 'OTP service is temporarily unavailable');
   const normalizedEmail = email.toLowerCase().trim();
 
   const isVerifiedUser = await User.findOne(
-    { email },
+    { email: normalizedEmail },
     { isEmailVerified: 1, _id: 0 }
   );
 
   if (!isVerifiedUser) {
+    throw new ApiError(404, 'User not found');
+  }
+  if (isVerifiedUser.isEmailVerified) {
     return {
       success: true,
       message: `Email is already verified`,
     };
   }
 
-  const storedHash = await redisClient.get(`otp:${email}`);
+  const storedHash = await redisClient.get(`otp:${normalizedEmail}`);
 
   if (!storedHash) {
     throw new ApiError(400, `OTP expired or not found`);
@@ -67,10 +75,10 @@ export const verifyOtpService = async ({ email, otp }) => {
     throw new ApiError(400, `Invalid OTP`);
   }
 
-  await redisClient.del(`otp:${email}`);
+  await redisClient.del(`otp:${normalizedEmail}`);
 
   const user = await User.updateOne(
-    { email },
+    { email: normalizedEmail },
     { $set: { isEmailVerified: true } },
     { new: true }
   );

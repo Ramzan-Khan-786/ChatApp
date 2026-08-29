@@ -68,11 +68,26 @@ const UserSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    status: {
+      type: String,
+      enum: ['online', 'offline'],
+      default: 'offline',
+    },
+    lastSeen: {
+      type: Date,
+      default: Date.now,
+    },
+    blockedUsers: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    }],
   },
   {
     timestamps: true,
   }
 );
+
+UserSchema.index({ name: 1 });
 
 UserSchema.pre('save', async function () {
   if (!this.isModified('password')) {

@@ -1,6 +1,7 @@
 import {
   createChatService,
   deleteChatService,
+  joinableChatService,
 } from "../services/chat.service.js";
 
 import SocketResponse from "../utils/SocketResponse.js";
@@ -45,6 +46,8 @@ export const deleteChatController = async (
     payload.chatId
   );
 
+  getIO().to(SOCKET_ROOMS.chat(payload.chatId)).emit(SOCKET_EVENTS.CHAT.DELETED, { chatId: payload.chatId });
+
   ack?.(
     new SocketResponse(200, "Chat deleted", result)
   );
@@ -55,6 +58,7 @@ export const joinChatController = async (
   payload,
   ack
 ) => {
+  await joinableChatService(socket.user._id, payload.chatId);
   socket.join(SOCKET_ROOMS.chat(payload.chatId));
 
   ack?.(
@@ -67,6 +71,7 @@ export const leaveChatController = async (
   payload,
   ack
 ) => {
+  await joinableChatService(socket.user._id, payload.chatId);
   socket.leave(SOCKET_ROOMS.chat(payload.chatId));
 
   ack?.(

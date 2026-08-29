@@ -4,6 +4,8 @@ class ApiError extends Error {
 
     this.statusCode = statusCode;
     this.success = false;
+    this.code = 'REQUEST_ERROR';
+    Error.captureStackTrace(this, this.constructor);
   }
 }
 

@@ -8,6 +8,9 @@ import {
   updateProfilePicture,
   deleteAccount,
   getUserProfile,
+  blockUser,
+  unblockUser,
+  getBlockedUsers,
 } from '../controllers/user.controller.js';
 import {
   validateUpdateProfile,
@@ -34,6 +37,9 @@ router.get(
 );
 
 router.get('/search', authMiddleware, validateSearchUsers, searchUsers);
+router.get('/blocked', authMiddleware, getBlockedUsers);
+router.post('/block/:userId', authMiddleware, blockUser);
+router.delete('/block/:userId', authMiddleware, unblockUser);
 
 router.patch(
   '/change-password',

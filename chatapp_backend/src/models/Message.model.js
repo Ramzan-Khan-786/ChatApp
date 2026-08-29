@@ -47,9 +47,16 @@ const MessageSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ['sent', 'delevered', 'seen'],
+      enum: ['sent', 'delivered', 'read'],
       default: 'sent',
     },
+    deliveredAt: { type: Date, default: null },
+    readAt: { type: Date, default: null },
+    clientMessageId: { type: String, trim: true, maxlength: 100 },
+    reactions: [{
+      user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+      emoji: { type: String, required: true, maxlength: 16 },
+    }],
 
     edited: {
       type: Boolean,
@@ -78,6 +85,7 @@ MessageSchema.index({
 MessageSchema.index({
   sender: 1,
 });
+MessageSchema.index({ chat: 1, clientMessageId: 1 }, { unique: true, sparse: true });
 
 const Message = mongoose.model('Message', MessageSchema);
 
