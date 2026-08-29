@@ -44,3 +44,8 @@ test('private message routes require authentication', async () => {
   const response = await fetch(`${baseUrl}/api/v1/message/507f1f77bcf86cd799439011`);
   assert.equal(response.status, 401);
 });
+
+test('group routes are mounted under the versioned API and require authentication', async () => {
+  const response = await fetch(`${baseUrl}/api/v1/group`);
+  assert.equal(response.status, 401);
+});

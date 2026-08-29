@@ -28,6 +28,38 @@ export const SOCKET_EVENTS = {
 
     },
 
+    GROUP: {
+
+        CREATE: "group:create",
+
+        CREATED: "group:created",
+
+        UPDATE: "group:update",
+
+        UPDATED: "group:updated",
+
+        DELETE: "group:delete",
+
+        DELETED: "group:deleted",
+
+        ADD_MEMBER: "group:add_member",
+
+        MEMBER_ADDED: "group:member_added",
+
+        REMOVE_MEMBER: "group:remove_member",
+
+        MEMBER_REMOVED: "group:member_removed",
+
+        SET_ADMIN: "group:set_admin",
+
+        ADMIN_SET: "group:admin_set",
+
+        LEAVE: "group:leave",
+
+        LEFT: "group:left",
+
+    },
+
     MESSAGE: {
 
         SEND: "message:send",

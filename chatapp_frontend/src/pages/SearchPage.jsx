@@ -7,7 +7,7 @@ import { Badge } from '../components/ui/Badge';
 import { searchUsers } from '../api/userApi';
 import { extractErrorMessage } from '../utils/http';
 import { useSocket } from '../context/SocketContext';
-import { startConversation } from '../utils/conversation';
+import { startConversation, startGroupConversation } from '../utils/conversation';
 
 function SearchPage() {
   const navigate = useNavigate();
@@ -18,6 +18,7 @@ function SearchPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [busyUserId, setBusyUserId] = useState('');
+  const [selectedGroupMembers, setSelectedGroupMembers] = useState([]);
 
   useEffect(() => {
     const trimmedQuery = deferredQuery.trim();
@@ -96,6 +97,51 @@ function SearchPage() {
     }
   };
 
+  const toggleGroupMember = (user) => {
+    const userId = user?.id || user?._id;
+
+    if (!userId) {
+      return;
+    }
+
+    setSelectedGroupMembers((current) => {
+      if (current.includes(userId)) {
+        return current.filter((memberId) => memberId !== userId);
+      }
+
+      return [...current, userId];
+    });
+  };
+
+  const handleCreateGroup = async () => {
+    if (selectedGroupMembers.length === 0) {
+      setError('Select at least one member to create a group.');
+      return;
+    }
+
+    const groupName = window.prompt('Name your group', 'New group');
+    if (!groupName || !groupName.trim()) {
+      return;
+    }
+
+    try {
+      const response = await startGroupConversation({
+        name: groupName,
+        memberIds: selectedGroupMembers,
+        socket,
+        emitWithAck,
+      });
+
+      const chatId = response?.data?._id || response?.data?.chatId || response?.data?.id;
+      setSelectedGroupMembers([]);
+      navigate('/app', {
+        state: chatId ? { chatId } : undefined,
+      });
+    } catch (groupError) {
+      setError(extractErrorMessage(groupError));
+    }
+  };
+
   return (
     <div className="space-y-4">
       <Panel
@@ -109,6 +155,14 @@ function SearchPage() {
               className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
             >
               Chats
+            </button>
+            <button
+              type="button"
+              disabled={selectedGroupMembers.length === 0}
+              onClick={() => void handleCreateGroup()}
+              className="rounded border border-slate-500 bg-slate-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500"
+            >
+              Create group
             </button>
             <Badge tone="info">People</Badge>
           </div>
@@ -129,6 +183,12 @@ function SearchPage() {
       {error ? (
         <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {error}
+        </div>
+      ) : null}
+
+      {selectedGroupMembers.length > 0 ? (
+        <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+          {selectedGroupMembers.length} member{selectedGroupMembers.length === 1 ? '' : 's'} selected for a new group.
         </div>
       ) : null}
 
@@ -191,6 +251,13 @@ function SearchPage() {
                     className="rounded border border-slate-500 bg-slate-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500"
                   >
                     {busyUserId === userId ? 'Opening...' : 'Start chat'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleGroupMember(user)}
+                    className={`rounded border px-3 py-2 text-sm transition ${selectedGroupMembers.includes(userId) ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-[#bfb6a7] bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'}`}
+                  >
+                    {selectedGroupMembers.includes(userId) ? 'Remove' : 'Add to group'}
                   </button>
                 </div>
               </article>

@@ -1,6 +1,6 @@
 # ChatApp V1
 
-ChatApp is a React/Vite client and Node/Express/MongoDB/Socket.IO service for authenticated private messaging. V1 includes account flows, user search and profiles, direct chats, cursor-paginated messages, edit/delete, typing, presence, delivery/read receipts, reactions, profile images, blocking, rate limits, structured errors, and graceful shutdown.
+ChatApp is a React/Vite client and Node/Express/MongoDB/Socket.IO service for authenticated private messaging. V1 includes account flows, user search and profiles, direct chats, cursor-paginated messages, edit/delete, typing, presence, delivery/read receipts, reactions, profile images, blocking, rate limits, structured errors, graceful shutdown, and group chat management via both REST and Socket.IO.
 
 ## Development
 

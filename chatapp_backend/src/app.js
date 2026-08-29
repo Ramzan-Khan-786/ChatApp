@@ -4,6 +4,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
 import chatRoutes from './routes/chat.routes.js';
+import groupRoutes from './routes/group.routes.js';
 import messageRoutes from './routes/message.routes.js';
 import uploadRoutes from './routes/upload.routes.js';
 import env from './config/env.js';
@@ -37,6 +38,7 @@ app.get('/live', (req, res) => res.json({ success: true, status: 'ok', data: nul
 app.use('/api/v1/auth', rateLimit({ windowMs: 60_000, max: 30 }), authRoutes);
 app.use('/api/v1/user', rateLimit({ windowMs: 60_000, max: 180 }), userRoutes);
 app.use('/api/v1/chat', rateLimit({ windowMs: 60_000, max: 120 }), chatRoutes);
+app.use('/api/v1/group', rateLimit({ windowMs: 60_000, max: 120 }), groupRoutes);
 app.use('/api/v1/message', rateLimit({ windowMs: 60_000, max: 180 }), messageRoutes);
 app.use('/api/v1/uploads', rateLimit({ windowMs: 60_000, max: 30 }), uploadRoutes);
 
