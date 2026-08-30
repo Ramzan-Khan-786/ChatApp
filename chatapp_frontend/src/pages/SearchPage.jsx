@@ -8,6 +8,7 @@ import { searchUsers } from '../api/userApi';
 import { extractErrorMessage } from '../utils/http';
 import { useSocket } from '../context/SocketContext';
 import { startConversation, startGroupConversation } from '../utils/conversation';
+import './SearchPage.css';
 
 function SearchPage() {
   const navigate = useNavigate();
@@ -41,15 +42,12 @@ function SearchPage() {
         if (!active) {
           return;
         }
-
         setResults(response?.data?.users ?? []);
       } catch (searchError) {
         if (!active) {
           return;
         }
-
         const message = extractErrorMessage(searchError);
-
         if (message.toLowerCase().includes('no users found')) {
           setResults([]);
           setError('');
@@ -99,7 +97,6 @@ function SearchPage() {
 
   const toggleGroupMember = (user) => {
     const userId = user?.id || user?._id;
-
     if (!userId) {
       return;
     }
@@ -108,7 +105,6 @@ function SearchPage() {
       if (current.includes(userId)) {
         return current.filter((memberId) => memberId !== userId);
       }
-
       return [...current, userId];
     });
   };
@@ -143,7 +139,7 @@ function SearchPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="search-page">
       <Panel
         title="Search users"
         subtitle="Find accounts by name or username."
@@ -152,7 +148,7 @@ function SearchPage() {
             <button
               type="button"
               onClick={() => navigate('/app')}
-              className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+              className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-4 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
             >
               Chats
             </button>
@@ -160,7 +156,7 @@ function SearchPage() {
               type="button"
               disabled={selectedGroupMembers.length === 0}
               onClick={() => void handleCreateGroup()}
-              className="rounded border border-slate-500 bg-slate-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500"
+              className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Create group
             </button>
@@ -175,72 +171,56 @@ function SearchPage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Type at least 2 characters..."
         />
-        <p className="mt-3 text-xs text-slate-500">
-          Find friends, teammates, or new contacts by name or username.
-        </p>
       </Panel>
 
       {error ? (
-        <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
         </div>
       ) : null}
 
       {selectedGroupMembers.length > 0 ? (
-        <div className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
           {selectedGroupMembers.length} member{selectedGroupMembers.length === 1 ? '' : 's'} selected for a new group.
         </div>
       ) : null}
 
       <Panel title="Results" subtitle="Open a profile or start a conversation.">
         {loading ? (
-          <div className="rounded border border-[#ddd4c7] bg-white px-3 py-4 text-sm text-slate-500">
-            Searching...
-          </div>
+          <div className="search-page__empty">Searching...</div>
         ) : null}
 
         {!loading && deferredQuery.trim().length >= 2 && results.length === 0 && !error ? (
-          <div className="rounded border border-dashed border-[#c9c1b4] bg-white px-3 py-4 text-sm text-slate-500">
-            No users matched your query.
-          </div>
+          <div className="search-page__empty">No users matched your query.</div>
         ) : null}
 
         {!loading && deferredQuery.trim().length < 2 ? (
-          <div className="rounded border border-dashed border-[#c9c1b4] bg-white px-3 py-4 text-sm text-slate-500">
-            Search by a name or username to begin.
-          </div>
+          <div className="search-page__empty">Search by a name or username to begin.</div>
         ) : null}
 
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="search-page__results mt-4">
           {results.map((user) => {
             const userId = user?.id || user?._id;
 
             return (
-              <article
-                key={userId}
-                className="rounded border border-[#c9c1b4] bg-[#fbfaf6] p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
+              <article key={userId} className="search-page__card">
+                <div className="search-page__cardHeader">
                   <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold text-slate-800">
-                      {user.name}
-                    </h3>
-                    <p className="truncate text-sm text-slate-500">
-                      @{user.username}
-                    </p>
+                    <h3 className="search-page__cardName">{user.name}</h3>
+                    <p className="search-page__cardUsername">@{user.username}</p>
                   </div>
                   <Badge tone="neutral">User</Badge>
                 </div>
 
-                <p className="mt-3 max-h-20 overflow-hidden text-sm text-slate-600">
+                <p className="search-page__cardBio">
                   {user.bio || 'No bio provided.'}
                 </p>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="search-page__cardActions">
                   <button
                     type="button"
                     onClick={() => navigate(`/app/users/${user.username}`)}
-                    className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                    className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-3 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
                   >
                     View profile
                   </button>
@@ -248,14 +228,18 @@ function SearchPage() {
                     type="button"
                     onClick={() => void handleStartChat(user)}
                     disabled={busyUserId === userId}
-                    className="rounded border border-slate-500 bg-slate-700 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500"
+                    className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-3 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {busyUserId === userId ? 'Opening...' : 'Start chat'}
                   </button>
                   <button
                     type="button"
                     onClick={() => toggleGroupMember(user)}
-                    className={`rounded border px-3 py-2 text-sm transition ${selectedGroupMembers.includes(userId) ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-[#bfb6a7] bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50'}`}
+                    className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                      selectedGroupMembers.includes(userId)
+                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                        : 'border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] text-[var(--chatapp-text)] hover:bg-[var(--chatapp-hover)]'
+                    }`}
                   >
                     {selectedGroupMembers.includes(userId) ? 'Remove' : 'Add to group'}
                   </button>

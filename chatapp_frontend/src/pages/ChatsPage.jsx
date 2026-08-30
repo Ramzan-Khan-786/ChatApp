@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { deleteChat, getChats } from '../api/chatApi';
@@ -16,6 +15,9 @@ import { useSocket } from '../context/SocketContext';
 import { SOCKET_EVENTS } from '../constants/socketEvents';
 import { extractErrorMessage } from '../utils/http';
 import { Badge } from '../components/ui/Badge';
+import Sidebar from '../components/sidebar/Sidebar';
+import ChatWindow from '../components/chat/ChatWindow';
+import './ChatsPage.css';
 
 const resolveChatId = (chat) => chat?.chatId || chat?._id || chat?.id || '';
 const resolveUserId = (user) => user?.id || user?._id || '';
@@ -24,11 +26,9 @@ const resolveMessageId = (message) =>
 
 const resolveMessageChatId = (message) => {
   const chat = message?.chat;
-
   if (typeof chat === 'string') {
     return chat;
   }
-
   return chat?._id || chat?.id || message?.chatId || '';
 };
 
@@ -56,59 +56,11 @@ const sortMessages = (items) =>
 const upsertMessage = (items, message) => {
   const messageId = resolveMessageId(message);
   const next = items.filter((item) => resolveMessageId(item) !== messageId);
-
   return sortMessages([...next, message]);
 };
 
 const removeMessage = (items, messageId) =>
   items.filter((message) => resolveMessageId(message) !== messageId);
-
-const avatarLabel = (name = '', fallback = '?') => {
-  const label = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-
-  return label || fallback;
-};
-
-const chatTitle = (chat, currentUserId) => {
-  if (!chat) {
-    return 'Select a chat';
-  }
-
-  if (chat.isGroup) {
-    return chat.groupName || 'Group chat';
-  }
-
-  if (chat.user) {
-    return chat.user.name || chat.user.username || 'Direct chat';
-  }
-
-  const peer = chat.participants?.find(
-    (participant) => resolveUserId(participant) !== currentUserId
-  );
-
-  return peer?.name || peer?.username || 'Direct chat';
-};
-
-const chatSubtitle = (chat) => {
-  if (!chat) {
-    return 'Pick a conversation to begin.';
-  }
-
-  if (chat.isGroup) {
-    return chat.groupDescription || 'Group conversation';
-  }
-
-  const username =
-    chat.user?.username ||
-    chat.participants?.find((participant) => participant?.username)?.username;
-
-  return username ? `@${username}` : 'Private conversation';
-};
 
 const messageTime = (value) =>
   new Intl.DateTimeFormat('en-US', {
@@ -117,7 +69,7 @@ const messageTime = (value) =>
   }).format(new Date(value));
 
 function ChatsPage() {
-  const { user, logout } = useSession();
+  const { user } = useSession();
   const { socket, status, emitWithAck } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
@@ -126,7 +78,6 @@ function ChatsPage() {
   );
   const typingTimeoutRef = useRef(null);
   const typingActiveRef = useRef(false);
-  const threadRef = useRef(null);
 
   const [chats, setChats] = useState([]);
   const [chatFilter, setChatFilter] = useState('');
@@ -152,34 +103,26 @@ function ChatsPage() {
     [chats, selectedChatId]
   );
 
+  const selectedPeerId = resolveUserId(selectedChat?.user);
+  const isOnline = selectedChat && selectedPeerId && onlineUserIds.has(selectedPeerId);
+
   const filteredChats = useMemo(() => {
     const query = chatFilter.trim().toLowerCase();
-
     if (!query) {
       return chats;
     }
-
     return chats.filter((chat) => {
-      const title = chatTitle(chat, currentUserId).toLowerCase();
-      const subtitle = chatSubtitle(chat).toLowerCase();
-      const preview = (chat?.lastMessage?.content || '').toLowerCase();
-
-      return (
-        title.includes(query) || subtitle.includes(query) || preview.includes(query)
-      );
+      const title = (chat.isGroup
+        ? chat.groupName
+        : chat.user?.name || chat.user?.username || 'Direct chat'
+      ).toLowerCase();
+      return title.includes(query) || (chat.lastMessage?.content || '').toLowerCase().includes(query);
     });
-  }, [chatFilter, chats, currentUserId]);
-
-  const selectedTitle = chatTitle(selectedChat, currentUserId);
-  const selectedPeerId = resolveUserId(selectedChat?.user);
-  const selectedSubtitle = selectedChat && selectedPeerId && onlineUserIds.has(selectedPeerId)
-    ? `${chatSubtitle(selectedChat)} · online`
-    : chatSubtitle(selectedChat);
+  }, [chatFilter, chats]);
 
   const loadChats = useCallback(async () => {
     setChatsLoading(true);
     setChatsError('');
-
     try {
       const response = await getChats();
       setChats(response?.data ?? []);
@@ -195,10 +138,8 @@ function ChatsPage() {
     if (!chatId) {
       return;
     }
-
     setThreadLoading(true);
     setThreadError('');
-
     try {
       const response = await fetchMessages(chatId);
       const payload = response?.data ?? {};
@@ -236,23 +177,17 @@ function ChatsPage() {
       clearTimeout(typingTimeoutRef.current);
       typingTimeoutRef.current = null;
     }
-
     if (!typingActiveRef.current) {
       setTypingLabel('');
       return;
     }
-
     typingActiveRef.current = false;
     setTypingLabel('');
-
     if (status !== 'connected' || !selectedChatId) {
       return;
     }
-
     try {
-      await emitWithAck(SOCKET_EVENTS.MESSAGE.TYPING_STOP, {
-        chatId: selectedChatId,
-      });
+      await emitWithAck(SOCKET_EVENTS.MESSAGE.TYPING_STOP, { chatId: selectedChatId });
     } catch {
       // Typing state is best-effort.
     }
@@ -272,17 +207,14 @@ function ChatsPage() {
     if (selectedChatId) {
       return undefined;
     }
-
     if (initialChatIdRef.current) {
       setSelectedChatId(initialChatIdRef.current);
       initialChatIdRef.current = '';
       return undefined;
     }
-
     if (chats.length > 0) {
       setSelectedChatId(resolveChatId(chats[0]));
     }
-
     return undefined;
   }, [chats, selectedChatId]);
 
@@ -290,23 +222,16 @@ function ChatsPage() {
     if (!socket || status !== 'connected' || !selectedChatId) {
       return undefined;
     }
-
     const joinSelectedChat = async () => {
       try {
-        await emitWithAck(SOCKET_EVENTS.CHAT.JOIN, {
-          chatId: selectedChatId,
-        });
+        await emitWithAck(SOCKET_EVENTS.CHAT.JOIN, { chatId: selectedChatId });
       } catch {
         // Keep REST flow usable when the room join is not available.
       }
     };
-
     void joinSelectedChat();
-
     return () => {
-      emitWithAck(SOCKET_EVENTS.CHAT.LEAVE, {
-        chatId: selectedChatId,
-      }).catch(() => {});
+      emitWithAck(SOCKET_EVENTS.CHAT.LEAVE, { chatId: selectedChatId }).catch(() => {});
     };
   }, [emitWithAck, selectedChatId, socket, status]);
 
@@ -323,19 +248,14 @@ function ChatsPage() {
 
     const handleMessageCreated = (message) => {
       const incomingChatId = resolveMessageChatId(message);
-
       if (incomingChatId === selectedChatId) {
-        setMessages((current) =>
-          upsertMessage(current, normalizeMessage(message, selectedChatId))
-        );
+        setMessages((current) => upsertMessage(current, normalizeMessage(message, selectedChatId)));
       }
-
       const incomingId = resolveMessageId(message);
       if (incomingChatId === selectedChatId && message?.sender && resolveUserId(message.sender) !== currentUserId) {
         emitWithAck(SOCKET_EVENTS.MESSAGE.DELIVERED, { messageId: incomingId }).catch(() => {});
         emitWithAck(SOCKET_EVENTS.MESSAGE.READ, { messageId: incomingId }).catch(() => {});
       }
-
       void loadChats();
     };
 
@@ -345,24 +265,18 @@ function ChatsPage() {
 
     const handleMessageUpdated = (message) => {
       const incomingChatId = resolveMessageChatId(message);
-
       if (incomingChatId !== selectedChatId) {
         return;
       }
-
-      setMessages((current) =>
-        upsertMessage(current, normalizeMessage(message, selectedChatId))
-      );
+      setMessages((current) => upsertMessage(current, normalizeMessage(message, selectedChatId)));
       void loadChats();
     };
 
     const handleMessageDeleted = (payload) => {
       const messageId = payload?.messageId || payload?.data?.messageId;
-
       if (!messageId) {
         return;
       }
-
       setMessages((current) => removeMessage(current, messageId));
       void loadChats();
     };
@@ -371,11 +285,9 @@ function ChatsPage() {
       if (payload?.chatId !== selectedChatId) {
         return;
       }
-
       if (payload?.userId && payload.userId === currentUserId) {
         return;
       }
-
       setTypingLabel(`${payload?.username || 'Someone'} is typing...`);
     };
 
@@ -383,7 +295,6 @@ function ChatsPage() {
       if (payload?.chatId !== selectedChatId) {
         return;
       }
-
       setTypingLabel('');
     };
 
@@ -408,6 +319,7 @@ function ChatsPage() {
     const handlePresenceOnline = (payload) => {
       if (payload?.userId) setOnlineUserIds((current) => new Set([...current, String(payload.userId)]));
     };
+
     const handlePresenceOffline = (payload) => {
       if (!payload?.userId) return;
       setOnlineUserIds((current) => {
@@ -438,7 +350,7 @@ function ChatsPage() {
       socket.off(SOCKET_EVENTS.MESSAGE.UPDATED, handleMessageUpdated);
       socket.off(SOCKET_EVENTS.MESSAGE.DELETED, handleMessageDeleted);
       socket.off(SOCKET_EVENTS.MESSAGE.TYPING_START, handleTypingStart);
-    socket.off(SOCKET_EVENTS.MESSAGE.TYPING_STOP, handleTypingStop);
+      socket.off(SOCKET_EVENTS.MESSAGE.TYPING_STOP, handleTypingStop);
       socket.off(SOCKET_EVENTS.MESSAGE.DELIVERED_RECEIPT, handleDelivered);
       socket.off(SOCKET_EVENTS.MESSAGE.READ_RECEIPT, handleRead);
       socket.off(SOCKET_EVENTS.MESSAGE.REACTION_ADDED, handleReaction);
@@ -449,38 +361,24 @@ function ChatsPage() {
   }, [currentUserId, emitWithAck, loadChats, selectedChatId, socket]);
 
   useEffect(() => {
-    if (threadRef.current) {
-      threadRef.current.scrollTop = threadRef.current.scrollHeight;
-    }
-  }, [messages, selectedChatId]);
-
-  useEffect(() => {
     if (status !== 'connected' || !selectedChatId) {
       return undefined;
     }
-
     const trimmedComposer = composer.trim();
-
     if (!trimmedComposer) {
       void stopTyping();
       return undefined;
     }
-
     if (!typingActiveRef.current) {
       typingActiveRef.current = true;
-      emitWithAck(SOCKET_EVENTS.MESSAGE.TYPING_START, {
-        chatId: selectedChatId,
-      }).catch(() => {});
+      emitWithAck(SOCKET_EVENTS.MESSAGE.TYPING_START, { chatId: selectedChatId }).catch(() => {});
     }
-
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-
     typingTimeoutRef.current = setTimeout(() => {
       void stopTyping();
     }, 1200);
-
     return () => {
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
@@ -492,7 +390,6 @@ function ChatsPage() {
     if (chatId === selectedChatId) {
       return;
     }
-
     await stopTyping();
     setSelectedChatId(chatId);
     setMessages([]);
@@ -505,7 +402,6 @@ function ChatsPage() {
   const updateMessageAfterAction = (message) => {
     setMessages((current) => {
       const normalized = normalizeMessage(message, selectedChatId);
-
       return upsertMessage(current, normalized);
     });
   };
@@ -514,24 +410,18 @@ function ChatsPage() {
     if (!selectedChatId || selectedBusy) {
       return;
     }
-
     const confirmed = window.confirm('Delete this chat?');
     if (!confirmed) {
       return;
     }
-
     setSelectedBusy(true);
     await stopTyping();
-
     try {
       if (status === 'connected') {
-        await emitWithAck(SOCKET_EVENTS.CHAT.DELETE, {
-          chatId: selectedChatId,
-        });
+        await emitWithAck(SOCKET_EVENTS.CHAT.DELETE, { chatId: selectedChatId });
       } else {
         await deleteChat(selectedChatId);
       }
-
       setSelectedChatId('');
       setMessages([]);
       setComposer('');
@@ -545,22 +435,14 @@ function ChatsPage() {
     }
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/auth', { replace: true });
-  };
-
   const handleSendMessage = async (event) => {
     event.preventDefault();
-
     const content = composer.trim();
     if ((!content && selectedFiles.length === 0) || !selectedChatId || sending) {
       return;
     }
-
     setSending(true);
     setThreadError('');
-
     try {
       const attachments = [];
       if (!editingMessageId) {
@@ -577,9 +459,7 @@ function ChatsPage() {
           });
           updateMessageAfterAction(response?.data ?? response);
         } else {
-          const response = await editMessageRequest(editingMessageId, {
-            content,
-          });
+          const response = await editMessageRequest(editingMessageId, { content });
           updateMessageAfterAction(response?.data ?? response);
         }
       } else if (status === 'connected') {
@@ -598,7 +478,6 @@ function ChatsPage() {
         });
         updateMessageAfterAction(response?.data ?? response);
       }
-
       setComposer('');
       setSelectedFiles([]);
       setEditingMessageId('');
@@ -657,329 +536,82 @@ function ChatsPage() {
     if (!confirmed) {
       return;
     }
-
     try {
       if (status === 'connected') {
-        const response = await emitWithAck(SOCKET_EVENTS.MESSAGE.DELETE, {
-          messageId,
-        });
-
-        const deletedMessageId =
-          response?.data?.messageId || response?.messageId || messageId;
-
+        const response = await emitWithAck(SOCKET_EVENTS.MESSAGE.DELETE, { messageId });
+        const deletedMessageId = response?.data?.messageId || response?.messageId || messageId;
         setMessages((current) => removeMessage(current, deletedMessageId));
       } else {
         await deleteMessageRequest(messageId);
         setMessages((current) => removeMessage(current, messageId));
       }
-
       await loadChats();
     } catch (error) {
       setThreadError(extractErrorMessage(error));
     }
   };
 
+  const handleFilesChange = (files) => {
+    setSelectedFiles(Array.from(files || []).slice(0, 10));
+  };
+
   const socketBadgeTone =
-    status === 'connected'
-      ? 'success'
-      : status === 'connecting'
-        ? 'warning'
-        : 'neutral';
+    status === 'connected' ? 'success' : status === 'connecting' ? 'warning' : 'neutral';
 
   return (
     <div className="chat-page">
-      <aside className="chat-page__sidebar">
-        <div className="chat-sidebar__top">
-          <p className="chat-sidebar__title">Inbox</p>
-          <p className="chat-sidebar__subtitle">
-            Your conversations, in one calm place.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Badge tone={socketBadgeTone}>
-              {status === 'connected' ? 'Live' : status === 'connecting' ? 'Connecting' : 'Offline'}
-            </Badge>
-            <button
-              type="button"
-              onClick={() => void loadChats()}
-              className="rounded border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
-            >
-              Refresh
-            </button>
-          </div>
-        </div>
+      <Sidebar
+        user={user}
+        chats={filteredChats}
+        selectedChatId={selectedChatId}
+        onSelectChat={handleSelectChat}
+        searchQuery={chatFilter}
+        onSearchChange={setChatFilter}
+        currentUserId={currentUserId}
+        isLoading={chatsLoading}
+        error={chatsError}
+        onOpenSearch={() => navigate('/app/search')}
+        onOpenProfile={() => navigate('/app/profile')}
+        onlineUserIds={onlineUserIds}
+      />
 
-        <div className="chat-page__searchWrap">
-          <input
-            className="chat-page__searchInput"
-            type="text"
-            value={chatFilter}
-            onChange={(event) => setChatFilter(event.target.value)}
-            placeholder="Search chats"
-          />
-        </div>
-
-        {chatsError ? (
-          <div className="chat-page__banner chat-page__banner--error mx-3 mt-3">
-            {chatsError}
-          </div>
-        ) : null}
-
-        <div className="chat-page__list">
-          {chatsLoading ? (
-            <div className="px-4 py-4 text-sm text-slate-500">Loading chats...</div>
-          ) : null}
-
-          {!chatsLoading && filteredChats.length === 0 ? (
-            <div className="px-4 py-4 text-sm text-slate-500">
-              No chats match your search.
-            </div>
-          ) : null}
-
-          {filteredChats.map((chat) => {
-            const chatId = resolveChatId(chat);
-            const active = chatId === selectedChatId;
-            const title = chatTitle(chat, currentUserId);
-            const subtitle = chatSubtitle(chat);
-            const preview = chat?.lastMessage?.content || 'No messages yet';
-            const lastActivity = chat?.lastActivity
-              ? messageTime(chat.lastActivity)
-              : '';
-
-            return (
-              <button
-                key={chatId}
-                type="button"
-                onClick={() => void handleSelectChat(chatId)}
-                className={`chat-page__listItem ${active ? 'chat-page__listItem--active' : ''}`}
-              >
-                <div className="chat-page__avatar">
-                  {chat.isGroup ? (
-                    avatarLabel(chat.groupName, 'G')
-                  ) : chat.user?.profilePicture?.url ? (
-                    <img
-                      src={chat.user.profilePicture.url}
-                      alt={chatTitle(chat, currentUserId)}
-                    />
-                  ) : (
-                    avatarLabel(title)
-                  )}
-                </div>
-
-                <div className="chat-page__entry">
-                  <div className="chat-page__entryTop">
-                    <div className="min-w-0">
-                      <p className="chat-page__entryName">{title}</p>
-                      <p className="chat-page__entryMeta">{subtitle}</p>
-                    </div>
-                    <span className="text-[11px] text-slate-400">{lastActivity}</span>
-                  </div>
-                  <p className="chat-page__preview">{preview}</p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </aside>
-
-      <section className="chat-page__pane">
-        <div className="chat-page__paneHeader">
-          <div className="min-w-0">
-            <p className="chat-page__paneTitle">{selectedTitle}</p>
-            <p className="chat-page__paneSubtitle">{selectedSubtitle}</p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigate('/app/profile')}
-              className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-            >
-              Profile
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/app/search')}
-              className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-            >
-              Search
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadChats()}
-              className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-            >
-              Reload
-            </button>
-            {selectedChatId ? (
-              <button
-                type="button"
-                onClick={() => void handleDeleteChat()}
-                disabled={selectedBusy}
-                className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700 transition hover:border-rose-400 hover:bg-rose-100 disabled:cursor-not-allowed"
-              >
-                {selectedBusy ? 'Deleting...' : 'Delete'}
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              className="rounded border border-slate-500 bg-slate-700 px-3 py-2 text-sm text-white transition hover:bg-slate-600"
-            >
-              Logout
-            </button>
-          </div>
-        </div>
-
-        {threadError ? (
-          <div className="chat-page__banner chat-page__banner--error mx-4 mt-4">
-            {threadError}
-          </div>
-        ) : null}
-
-        {typingLabel ? <p className="px-4 pt-3 chat-page__typing">{typingLabel}</p> : null}
-
-        {selectedChatId ? (
-          <div ref={threadRef} className="chat-page__thread">
-            {messagePagination.hasMore ? (
-              <button type="button" onClick={() => void loadOlderMessages()} className="chat-page__loadOlder">
-                Load older messages
-              </button>
-            ) : null}
-            {threadLoading ? (
-              <div className="text-sm text-slate-500">Loading messages...</div>
-            ) : null}
-
-            {!threadLoading && messages.length === 0 ? (
-              <div className="text-sm text-slate-500">
-                No messages yet. Start the conversation.
-              </div>
-            ) : null}
-
-            {messages.map((message) => {
-              const senderId = resolveUserId(message.sender);
-              const ownMessage = senderId === currentUserId;
-              const senderName =
-                message.sender?.name || message.sender?.username || 'Unknown';
-
-              return (
-                <div
-                  key={resolveMessageId(message)}
-                  className={`chat-page__message ${ownMessage ? 'chat-page__message--own' : ''}`}
-                >
-                  <div
-                    className={`chat-page__bubble ${
-                      ownMessage
-                        ? 'chat-page__bubble--own'
-                        : 'chat-page__bubble--other'
-                    }`}
-                  >
-                    <div className="chat-page__messageMeta">
-                      <span>{ownMessage ? 'You' : senderName}</span>
-                      <span>{messageTime(message.createdAt)}</span>
-                    </div>
-                    <div className="chat-page__messageText">{message.content}</div>
-
-                    {message.attachments?.length ? (
-                      <div className="mt-2 grid gap-1 text-xs">
-                        {message.attachments.map((attachment) => (
-                          <a key={attachment.publicId || attachment.url} href={attachment.url} target="_blank" rel="noreferrer" className="underline">
-                            {attachment.mimetype || 'Attachment'}
-                          </a>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    {message.reactions?.length ? (
-                      <div className="mt-2 flex flex-wrap gap-1 text-xs">
-                        {message.reactions.map((reaction) => (
-                          <button key={`${resolveUserId(reaction.user)}-${reaction.emoji}`} type="button" onClick={() => void handleRemoveReaction(message)} className="rounded-full border border-slate-300 bg-white/70 px-2 py-0.5">
-                            {reaction.emoji}
-                          </button>
-                        ))}
-                      </div>
-                    ) : null}
-
-                    {message.edited ? (
-                      <div className="mt-1 text-[11px] text-slate-500">Edited</div>
-                    ) : null}
-
-                    {ownMessage ? (
-                      <div className="chat-page__messageActions">
-                        <span className="text-slate-500">{message.status}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleEditMessage(message)}
-                          className="text-slate-700 underline-offset-4 hover:underline"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteMessage(resolveMessageId(message))}
-                          className="text-rose-700 underline-offset-4 hover:underline"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    ) : null}
-                    {!ownMessage ? (
-                      <button type="button" onClick={() => void handleReaction(message, '👍')} className="mt-2 text-slate-600 hover:underline">
-                        React 👍
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="chat-page__thread">
-            <div className="rounded border border-dashed border-[#c9c1b4] bg-white px-4 py-6 text-sm text-slate-500">
-              Select a conversation from the left or start one from Search.
-            </div>
-          </div>
-        )}
-
-        <div className="chat-page__composer">
-          {editingMessageId ? (
-            <div className="chat-page__banner chat-page__banner--info mb-3 flex items-center justify-between gap-3">
-              <span>Editing a message.</span>
-              <button
-                type="button"
-                onClick={() => void handleCancelEdit()}
-                className="underline-offset-4 hover:underline"
-              >
-                Cancel
-              </button>
-            </div>
-          ) : null}
-
-          <form onSubmit={handleSendMessage} className="chat-page__composeForm">
-            <textarea
-              className="chat-page__input"
-              value={composer}
-              onChange={(event) => setComposer(event.target.value)}
-              placeholder={
-                selectedChatId ? 'Type a message' : 'Select a chat to start messaging'
-              }
-              rows={2}
-              disabled={!selectedChatId}
-            />
-            <label className="chat-page__attach">
-              Attach
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple onChange={(event) => setSelectedFiles(Array.from(event.target.files || []).slice(0, 10))} />
-            </label>
-            <button
-              type="submit"
-              disabled={!selectedChatId || sending || (!composer.trim() && selectedFiles.length === 0)}
-              className="chat-page__send"
-            >
-              {sending ? 'Sending...' : editingMessageId ? 'Update' : 'Send'}
-            </button>
-          </form>
-          {selectedFiles.length ? <p className="chat-page__fileHint">{selectedFiles.length} attachment(s) selected</p> : null}
-        </div>
-      </section>
+      <ChatWindow
+        chat={selectedChatId ? {
+          ...selectedChat,
+          selectedTitle: selectedChat.isGroup
+            ? selectedChat.groupName || 'Group chat'
+            : selectedChat.user?.name || selectedChat.user?.username || 'Direct chat',
+          selectedSubtitle: selectedChat.isGroup
+            ? selectedChat.groupDescription || 'Group conversation'
+            : selectedChat.user?.username ? `@${selectedChat.user.username}` : 'Private conversation',
+        } : null}
+        messages={messages}
+        currentUserId={currentUserId}
+        isOnline={isOnline}
+        isLoading={threadLoading}
+        hasMore={messagePagination.hasMore}
+        onLoadMore={loadOlderMessages}
+        typingLabel={typingLabel}
+        composer={composer}
+        onComposerChange={setComposer}
+        onSend={handleSendMessage}
+        onReact={handleReaction}
+        onEdit={handleEditMessage}
+        onDelete={handleDeleteMessage}
+        disabled={!selectedChatId}
+        isEditing={!!editingMessageId}
+        onCancelEdit={handleCancelEdit}
+        selectedFiles={selectedFiles}
+        onFilesChange={handleFilesChange}
+        threadError={threadError}
+        onDeleteChat={handleDeleteChat}
+        isDeletingChat={selectedBusy}
+        socketStatus={status}
+        socketBadgeTone={socketBadgeTone}
+        onRefreshChats={loadChats}
+        onSearch={() => navigate('/app/search')}
+        onProfile={() => navigate('/app/profile')}
+      />
     </div>
   );
 }

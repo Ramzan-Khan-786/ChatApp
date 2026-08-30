@@ -1,0 +1,36 @@
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-list--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.chat-list__emptyIcon {
+  color: var(--chatapp-subtext);
+  opacity: 0.5;
+}
+
+.chat-list__message {
+  font-size: 14px;
+  color: var(--chatapp-subtext);
+  margin: 0;
+}
+
+.chat-list__message--error {
+  color: #e53e3e;
+}
+
+.chat-list__hint {
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+  opacity: 0.7;
+  margin: 0;
+}

@@ -1,0 +1,13 @@
+.chat-page {
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--chatapp-bg);
+}
+
+@media (max-width: 768px) {
+  .chat-page {
+    grid-template-columns: 1fr;
+  }
+}

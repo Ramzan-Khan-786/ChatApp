@@ -1,0 +1,135 @@
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auth-form__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+}
+
+.auth-form__input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--chatapp-border);
+  border-radius: 8px;
+  background: var(--chatapp-surface);
+  color: var(--chatapp-text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-form__input:focus {
+  border-color: var(--chatapp-primary);
+  box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+}
+
+.auth-form__input::placeholder {
+  color: var(--chatapp-subtext);
+}
+
+.auth-form__input--error {
+  border-color: #dc2626;
+}
+
+.auth-form__inputWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-form__inputWrap .auth-form__input {
+  flex: 1;
+}
+
+.auth-form__toggle {
+  padding: 12px 14px;
+  border: 1px solid var(--chatapp-border);
+  border-radius: 8px;
+  background: var(--chatapp-hover);
+  color: var(--chatapp-subtext);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.auth-form__toggle:hover {
+  background: var(--chatapp-border);
+}
+
+.auth-form__hint {
+  font-size: 12px;
+  color: var(--chatapp-subtext);
+}
+
+.auth-form__error {
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.auth-form__success {
+  font-size: 12px;
+  color: #16a34a;
+}
+
+.auth-form__submit {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--chatapp-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.auth-form__submit:hover {
+  background: var(--chatapp-primary-dark);
+}
+
+.auth-form__submit:disabled {
+  background: var(--chatapp-border);
+  color: var(--chatapp-subtext);
+  cursor: not-allowed;
+}
+
+.auth-form__check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-form__checkBtn {
+  padding: 12px 14px;
+  border: 1px solid var(--chatapp-border);
+  border-radius: 8px;
+  background: var(--chatapp-hover);
+  color: var(--chatapp-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.auth-form__checkBtn:hover {
+  background: var(--chatapp-border);
+}
+
+.auth-form__checkBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

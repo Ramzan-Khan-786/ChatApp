@@ -12,12 +12,7 @@ import {
 } from '../api/userApi';
 import { extractErrorMessage } from '../utils/http';
 import { useSession } from '../context/SessionContext';
-
-const buttonClassName =
-  'rounded border border-slate-500 bg-slate-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500';
-
-const secondaryButtonClassName =
-  'rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400';
+import './ProfilePage.css';
 
 const avatarText = (name = '') =>
   name
@@ -35,10 +30,7 @@ function ProfilePage() {
   const [pageError, setPageError] = useState('');
   const [notice, setNotice] = useState(null);
   const [profileSaving, setProfileSaving] = useState(false);
-  const [profileForm, setProfileForm] = useState({
-    name: '',
-    bio: '',
-  });
+  const [profileForm, setProfileForm] = useState({ name: '', bio: '' });
   const [usernameProbe, setUsernameProbe] = useState('');
   const [usernameState, setUsernameState] = useState(null);
   const [passwordForm, setPasswordForm] = useState({
@@ -97,19 +89,13 @@ function ProfilePage() {
   }, [username]);
 
   const mergedProfile = useMemo(
-    () => ({
-      ...profile,
-      ...user,
-    }),
+    () => ({ ...profile, ...user }),
     [profile, user]
   );
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target;
-    setProfileForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
+    setProfileForm((current) => ({ ...current, [name]: value }));
   };
 
   const handleSaveProfile = async (event) => {
@@ -140,16 +126,10 @@ function ProfilePage() {
         setUser(mergedUser);
       }
 
-      setNotice({
-        tone: 'success',
-        text: 'Profile updated successfully.',
-      });
+      setNotice({ tone: 'success', text: 'Profile updated successfully.' });
       await refreshMe().catch(() => {});
     } catch (error) {
-      setNotice({
-        tone: 'danger',
-        text: extractErrorMessage(error),
-      });
+      setNotice({ tone: 'danger', text: extractErrorMessage(error) });
     } finally {
       setProfileSaving(false);
     }
@@ -158,43 +138,28 @@ function ProfilePage() {
   const handleCheckUsername = async () => {
     const trimmed = usernameProbe.trim().toLowerCase();
     if (!trimmed) {
-      setUsernameState({
-        tone: 'danger',
-        text: 'Enter a username first.',
-      });
+      setUsernameState({ tone: 'danger', text: 'Enter a username first.' });
       return;
     }
 
     try {
       await checkUsernameAvailability(trimmed);
-      setUsernameState({
-        tone: 'success',
-        text: 'Username is available.',
-      });
+      setUsernameState({ tone: 'success', text: 'Username is available.' });
     } catch (error) {
-      setUsernameState({
-        tone: 'danger',
-        text: extractErrorMessage(error),
-      });
+      setUsernameState({ tone: 'danger', text: extractErrorMessage(error) });
     }
   };
 
   const handlePasswordChange = (event) => {
     const { name, value } = event.target;
-    setPasswordForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
+    setPasswordForm((current) => ({ ...current, [name]: value }));
   };
 
   const handleChangePassword = async (event) => {
     event.preventDefault();
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setNotice({
-        tone: 'danger',
-        text: 'New passwords do not match.',
-      });
+      setNotice({ tone: 'danger', text: 'New passwords do not match.' });
       return;
     }
 
@@ -207,20 +172,10 @@ function ProfilePage() {
         newPassword: passwordForm.newPassword,
       });
 
-      setPasswordForm({
-        oldPassword: '',
-        newPassword: '',
-        confirmPassword: '',
-      });
-      setNotice({
-        tone: 'success',
-        text: 'Password updated successfully.',
-      });
+      setPasswordForm({ oldPassword: '', newPassword: '', confirmPassword: '' });
+      setNotice({ tone: 'success', text: 'Password updated successfully.' });
     } catch (error) {
-      setNotice({
-        tone: 'danger',
-        text: extractErrorMessage(error),
-      });
+      setNotice({ tone: 'danger', text: extractErrorMessage(error) });
     } finally {
       setPasswordSaving(false);
     }
@@ -230,10 +185,7 @@ function ProfilePage() {
     event.preventDefault();
 
     if (!pictureFile) {
-      setNotice({
-        tone: 'danger',
-        text: 'Choose an image first.',
-      });
+      setNotice({ tone: 'danger', text: 'Choose an image first.' });
       return;
     }
 
@@ -254,23 +206,14 @@ function ProfilePage() {
           profilePicture: updatedUser.profilePicture || profile?.profilePicture || user?.profilePicture || null,
         };
 
-        setProfile((current) => ({
-          ...current,
-          ...updatedUser,
-        }));
+        setProfile((current) => ({ ...current, ...updatedUser }));
         setUser(mergedUser);
       }
 
       setPictureFile(null);
-      setNotice({
-        tone: 'success',
-        text: 'Profile picture updated successfully.',
-      });
+      setNotice({ tone: 'success', text: 'Profile picture updated successfully.' });
     } catch (error) {
-      setNotice({
-        tone: 'danger',
-        text: extractErrorMessage(error),
-      });
+      setNotice({ tone: 'danger', text: extractErrorMessage(error) });
     } finally {
       setPictureSaving(false);
     }
@@ -279,9 +222,7 @@ function ProfilePage() {
   const handleDeleteAccount = async (event) => {
     event.preventDefault();
 
-    const confirmed = window.confirm(
-      'This will permanently delete your account. Continue?'
-    );
+    const confirmed = window.confirm('This will permanently delete your account. Continue?');
     if (!confirmed) {
       return;
     }
@@ -295,26 +236,23 @@ function ProfilePage() {
       await logout();
       navigate('/auth', { replace: true });
     } catch (error) {
-      setNotice({
-        tone: 'danger',
-        text: extractErrorMessage(error),
-      });
+      setNotice({ tone: 'danger', text: extractErrorMessage(error) });
     } finally {
       setDeleteSaving(false);
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div className="profile-page">
       {pageError ? (
-        <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {pageError}
         </div>
       ) : null}
 
       {notice ? (
         <div
-          className={`rounded border px-3 py-2 text-sm ${
+          className={`rounded-lg border px-4 py-3 text-sm ${
             notice.tone === 'success'
               ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
               : 'border-rose-300 bg-rose-50 text-rose-700'
@@ -332,14 +270,14 @@ function ProfilePage() {
             <button
               type="button"
               onClick={() => navigate('/app')}
-              className={secondaryButtonClassName}
+              className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-4 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
             >
               Chats
             </button>
             <button
               type="button"
               onClick={() => navigate(`/app/users/${username}`)}
-              className={secondaryButtonClassName}
+              className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-4 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
             >
               Public view
             </button>
@@ -347,32 +285,31 @@ function ProfilePage() {
         }
       >
         {loading ? (
-          <div className="text-sm text-slate-500">Loading profile...</div>
+          <div className="text-sm text-[var(--chatapp-subtext)]">Loading profile...</div>
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded border border-[#c9c1b4] bg-slate-100 text-lg font-semibold text-slate-700">
+            <div className="profile-page__avatar">
               {mergedProfile?.profilePicture?.url ? (
                 <img
                   src={mergedProfile.profilePicture.url}
                   alt={mergedProfile.name || mergedProfile.username || 'Profile'}
-                  className="h-full w-full object-cover"
                 />
               ) : (
                 avatarText(mergedProfile?.name || mergedProfile?.username || '')
               )}
             </div>
 
-            <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold text-slate-800">
+            <div className="profile-page__info min-w-0 flex-1">
+              <h3 className="profile-page__name">
                 {mergedProfile?.name || 'Unnamed user'}
               </h3>
-              <p className="text-sm text-slate-500">
+              <p className="profile-page__username">
                 @{mergedProfile?.username || 'unknown'}
               </p>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="profile-page__email">
                 {mergedProfile?.email || 'No email loaded'}
               </p>
-              <p className="mt-3 text-sm text-slate-600">
+              <p className="profile-page__bio">
                 {mergedProfile?.bio || 'No bio provided.'}
               </p>
             </div>
@@ -380,8 +317,8 @@ function ProfilePage() {
         )}
       </Panel>
 
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Panel title="Edit profile" subtitle="Update name and bio only.">
+      <div className="profile-page__grid">
+        <Panel title="Edit profile" subtitle="Update name and bio.">
           <form className="space-y-4" onSubmit={handleSaveProfile}>
             <Field
               label="Name"
@@ -400,14 +337,17 @@ function ProfilePage() {
               multiline
               rows={4}
             />
-
-            <button type="submit" disabled={profileSaving} className={buttonClassName}>
+            <button
+              type="submit"
+              disabled={profileSaving}
+              className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {profileSaving ? 'Saving...' : 'Save profile'}
             </button>
           </form>
         </Panel>
 
-        <Panel title="Check username" subtitle="Choose a username your friends will instantly recognize.">
+        <Panel title="Check username" subtitle="Choose a username your friends will recognize.">
           <div className="space-y-4">
             <Field
               label="Username"
@@ -419,7 +359,7 @@ function ProfilePage() {
                 <button
                   type="button"
                   onClick={handleCheckUsername}
-                  className={secondaryButtonClassName}
+                  className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-3 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
                 >
                   Check
                 </button>
@@ -428,7 +368,7 @@ function ProfilePage() {
 
             {usernameState ? (
               <div
-                className={`rounded border px-3 py-2 text-xs ${
+                className={`rounded-lg border px-3 py-2 text-xs ${
                   usernameState.tone === 'success'
                     ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                     : 'border-rose-300 bg-rose-50 text-rose-700'
@@ -437,7 +377,7 @@ function ProfilePage() {
                 {usernameState.text}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[var(--chatapp-subtext)]">
                 The register flow already uses this endpoint too.
               </p>
             )}
@@ -445,7 +385,7 @@ function ProfilePage() {
         </Panel>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="profile-page__grid">
         <Panel title="Change password" subtitle="Old password plus a new one.">
           <form className="space-y-4" onSubmit={handleChangePassword}>
             <Field
@@ -472,8 +412,11 @@ function ProfilePage() {
               onChange={handlePasswordChange}
               required
             />
-
-            <button type="submit" disabled={passwordSaving} className={buttonClassName}>
+            <button
+              type="submit"
+              disabled={passwordSaving}
+              className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {passwordSaving ? 'Updating...' : 'Change password'}
             </button>
           </form>
@@ -482,21 +425,25 @@ function ProfilePage() {
         <Panel title="Profile picture" subtitle="Upload a JPEG, PNG, or WEBP image.">
           <form className="space-y-4" onSubmit={handlePictureSave}>
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-medium text-[var(--chatapp-text)]">
                 Choose file
               </label>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(event) => setPictureFile(event.target.files?.[0] || null)}
-                className="block w-full rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm"
+                className="block w-full rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-3 py-2 text-sm"
               />
               {pictureFile ? (
-                <p className="text-xs text-slate-500">{pictureFile.name}</p>
+                <p className="text-xs text-[var(--chatapp-subtext)]">{pictureFile.name}</p>
               ) : null}
             </div>
 
-            <button type="submit" disabled={pictureSaving} className={buttonClassName}>
+            <button
+              type="submit"
+              disabled={pictureSaving}
+              className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+            >
               {pictureSaving ? 'Uploading...' : 'Upload picture'}
             </button>
           </form>
@@ -514,11 +461,10 @@ function ProfilePage() {
             placeholder="Confirm with your password"
             required
           />
-
           <button
             type="submit"
             disabled={deleteSaving}
-            className="rounded border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 transition hover:border-rose-400 hover:bg-rose-100 disabled:cursor-not-allowed"
+            className="profile-page__dangerBtn"
           >
             {deleteSaving ? 'Deleting...' : 'Delete account'}
           </button>

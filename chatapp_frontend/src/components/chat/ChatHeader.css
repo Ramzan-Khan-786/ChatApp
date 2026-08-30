@@ -1,0 +1,138 @@
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--chatapp-header);
+  border-bottom: 1px solid var(--chatapp-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 64px;
+  flex-shrink: 0;
+}
+
+.chat-header__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chat-header__back-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--chatapp-text);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.chat-header__back-btn:hover {
+  background: var(--chatapp-hover);
+}
+
+@media (max-width: 768px) {
+  .chat-header__back-btn {
+    display: flex;
+  }
+}
+
+.chat-header__avatar {
+  flex-shrink: 0;
+}
+
+.chat-header__avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--chatapp-primary);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.chat-header__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-header__name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-header__subtitle {
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.chat-header__action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--chatapp-text);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+
+.chat-header__action-btn:hover {
+  background: var(--chatapp-hover);
+}
+
+.chat-header__action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chat-header__action-btn--danger:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.chat-header__status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chat-header__status--connected {
+  color: var(--chatapp-online);
+}
+
+.chat-header__status--connecting {
+  color: #f59e0b;
+}
+
+.chat-header__status--offline {
+  color: var(--chatapp-subtext);
+}

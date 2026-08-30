@@ -1,0 +1,124 @@
+.workspace-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.workspace-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: var(--chatapp-primary);
+  color: #fff;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.workspace-toolbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-toolbar__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.workspace-toolbar__name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.workspace-toolbar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.workspace-toolbar__navItem {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.workspace-toolbar__navItem:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.workspace-toolbar__navItem--active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.workspace-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace-toolbar__theme {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.workspace-toolbar__theme:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.workspace-toolbar__logout {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.workspace-toolbar__logout:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.workspace-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+}
+
+@media (max-width: 768px) {
+  .workspace-toolbar {
+    padding: 8px 12px;
+  }
+
+  .workspace-toolbar__nav {
+    display: none;
+  }
+}

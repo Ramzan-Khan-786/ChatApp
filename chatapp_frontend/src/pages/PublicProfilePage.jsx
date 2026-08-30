@@ -7,6 +7,7 @@ import { extractErrorMessage } from '../utils/http';
 import { useSocket } from '../context/SocketContext';
 import { useSession } from '../context/SessionContext';
 import { startConversation } from '../utils/conversation';
+import './PublicProfilePage.css';
 
 const avatarText = (name = '') =>
   name
@@ -87,7 +88,7 @@ function PublicProfilePage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="public-profile">
       <Panel
         title="Public profile"
         subtitle={username ? `@${username}` : 'User profile'}
@@ -95,57 +96,58 @@ function PublicProfilePage() {
           <button
             type="button"
             onClick={() => navigate('/app/search')}
-            className="rounded border border-[#bfb6a7] bg-white px-3 py-2 text-sm text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            className="rounded-lg border border-[var(--chatapp-border)] bg-[var(--chatapp-surface)] px-4 py-2 text-sm font-medium text-[var(--chatapp-text)] transition hover:bg-[var(--chatapp-hover)]"
           >
             Back to search
           </button>
         }
       >
         {loading ? (
-          <div className="text-sm text-slate-500">Loading profile...</div>
+          <div className="public-profile__empty">Loading profile...</div>
         ) : error ? (
-          <div className="rounded border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             {error}
           </div>
         ) : profile ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded border border-[#c9c1b4] bg-slate-100 text-lg font-semibold text-slate-700">
-              {profile.profilePicture?.url ? (
-                <img
-                  src={profile.profilePicture.url}
-                  alt={profile.name || profile.username || 'Profile'}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                avatarText(profile.name || profile.username || '')
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-lg font-semibold text-slate-800">
-                  {profile.name || 'Unnamed user'}
-                </h3>
-                <Badge tone="neutral">Profile</Badge>
+          <div className="public-profile__card">
+            <div className="public-profile__header">
+              <div className="public-profile__avatar">
+                {profile.profilePicture?.url ? (
+                  <img
+                    src={profile.profilePicture.url}
+                    alt={profile.name || profile.username || 'Profile'}
+                  />
+                ) : (
+                  avatarText(profile.name || profile.username || '')
+                )}
               </div>
-              <p className="text-sm text-slate-500">@{profile.username}</p>
-              <p className="mt-1 text-sm text-slate-600">
-                {profile.bio || 'No bio provided.'}
-              </p>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleStartChat}
-                  disabled={chatBusy || profile.username === user?.username}
-                  className="rounded border border-slate-500 bg-slate-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-600 disabled:cursor-not-allowed disabled:border-[#c9c1b4] disabled:bg-[#d7d0c6] disabled:text-slate-500"
-                >
-                  {profile.username === user?.username
-                    ? 'This is you'
-                    : chatBusy
-                    ? 'Opening...'
-                    : 'Start chat'}
-                </button>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="public-profile__name">
+                    {profile.name || 'Unnamed user'}
+                  </h3>
+                  <Badge tone="neutral">Profile</Badge>
+                </div>
+                <p className="public-profile__username">@{profile.username}</p>
+                <p className="public-profile__bio">
+                  {profile.bio || 'No bio provided.'}
+                </p>
+
+                <div className="public-profile__actions">
+                  <button
+                    type="button"
+                    onClick={handleStartChat}
+                    disabled={chatBusy || profile.username === user?.username}
+                    className="rounded-lg border border-[var(--chatapp-primary)] bg-[var(--chatapp-primary)] px-5 py-2 text-sm font-medium text-white transition hover:bg-[var(--chatapp-primary-dark)] disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {profile.username === user?.username
+                      ? 'This is you'
+                      : chatBusy
+                      ? 'Opening...'
+                      : 'Start chat'}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

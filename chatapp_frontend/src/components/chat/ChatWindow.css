@@ -1,0 +1,22 @@
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background: var(--chatapp-surface);
+  overflow: hidden;
+}
+
+.chat-window__error {
+  padding: 8px 16px;
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+:root[data-theme='dark'] .chat-window__error {
+  background: #2d1515;
+  border-bottom-color: #4a2020;
+  color: #fca5a5;
+}

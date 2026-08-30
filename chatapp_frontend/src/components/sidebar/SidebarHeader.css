@@ -1,0 +1,56 @@
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  padding: 0 16px;
+  background-color: var(--chatapp-header);
+  border-bottom: 1px solid var(--chatapp-border);
+  flex-shrink: 0;
+}
+
+.sidebar-header__left {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-header__brand {
+  flex: 1;
+}
+
+.sidebar-header__brandName {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--chatapp-text);
+  letter-spacing: -0.01em;
+}
+
+.sidebar-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sidebar-header__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-header__btn:hover {
+  background-color: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.sidebar-header__btn:active {
+  background-color: var(--chatapp-active);
+}

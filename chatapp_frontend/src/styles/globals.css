@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --chatapp-bg: #f0f2f5;
+  --chatapp-sidebar: #ffffff;
+  --chatapp-surface: #ffffff;
+  --chatapp-header: #f0f2f5;
+  --chatapp-border: #e4e6eb;
+  --chatapp-text: #111b21;
+  --chatapp-subtext: #667781;
+  --chatapp-primary: #00a884;
+  --chatapp-primary-dark: #008f72;
+  --chatapp-hover: #f5f6f6;
+  --chatapp-active: #f0f2f5;
+  --chatapp-message-incoming: #ffffff;
+  --chatapp-message-outgoing: #d9fdd3;
+  --chatapp-message-outgoing-dark: #005c4b;
+  --chatapp-unread: #25d366;
+  --chatapp-online: #00a884;
+  --chatapp-scrollbar: #cccccc;
+  --chatapp-scrollbar-hover: #b3b3b3;
+  --chatapp-input-bg: #f0f2f5;
+  --chatapp-shadow-sm: 0 1px 1px rgba(11, 20, 26, 0.08);
+  --chatapp-shadow-md: 0 2px 4px rgba(11, 20, 26, 0.08);
+  --chatapp-typing-dot: #667781;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --chatapp-bg: #0b141a;
+  --chatapp-sidebar: #111b21;
+  --chatapp-surface: #202c33;
+  --chatapp-header: #202c33;
+  --chatapp-border: #222d34;
+  --chatapp-text: #e9edef;
+  --chatapp-subtext: #8696a0;
+  --chatapp-primary: #00a884;
+  --chatapp-primary-dark: #00c69c;
+  --chatapp-hover: #202c33;
+  --chatapp-active: #2a3942;
+  --chatapp-message-incoming: #202c33;
+  --chatapp-message-outgoing: #005c4b;
+  --chatapp-unread: #00a884;
+  --chatapp-online: #00a884;
+  --chatapp-scrollbar: #374045;
+  --chatapp-scrollbar-hover: #4a5568;
+  --chatapp-input-bg: #2a3942;
+  --chatapp-shadow-sm: 0 1px 1px rgba(0, 0, 0, 0.2);
+  --chatapp-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.2);
+  --chatapp-typing-dot: #8696a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  background-color: var(--chatapp-bg);
+  color: var(--chatapp-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--chatapp-scrollbar);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--chatapp-scrollbar-hover);
+}
+
+.chatapp-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@keyframes chatapp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes chatapp-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes chatapp-pop {
+  0% { transform: scale(0.8); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes chatapp-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}

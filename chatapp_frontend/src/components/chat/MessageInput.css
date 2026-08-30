@@ -1,0 +1,169 @@
+.message-input {
+  border-top: 1px solid var(--chatapp-border);
+  background: var(--chatapp-surface);
+  flex-shrink: 0;
+}
+
+.message-input__edit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--chatapp-message-outgoing);
+  border-bottom: 1px solid var(--chatapp-border);
+}
+
+.message-input__edit-label {
+  font-size: 13px;
+  color: var(--chatapp-text);
+  font-weight: 500;
+}
+
+.message-input__edit-cancel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+
+.message-input__edit-cancel:hover {
+  background: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.message-input__file-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--chatapp-border);
+  background: var(--chatapp-surface);
+}
+
+.message-input__file-count {
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+  font-weight: 500;
+}
+
+.message-input__file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  background: var(--chatapp-message-incoming);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--chatapp-text);
+}
+
+.message-input__file-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 50%;
+  transition: color 0.2s;
+}
+
+.message-input__file-remove:hover {
+  color: #ef4444;
+}
+
+.message-input__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.message-input__icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background 0.2s, color 0.2s;
+}
+
+.message-input__icon-btn:hover {
+  background: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.message-input__file-hidden {
+  display: none;
+}
+
+.message-input__textarea {
+  flex: 1;
+  min-height: 40px;
+  max-height: 120px;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--chatapp-border);
+  background: var(--chatapp-input-bg);
+  color: var(--chatapp-text);
+  font-size: 14px;
+  line-height: 1.5;
+  resize: none;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.message-input__textarea::placeholder {
+  color: var(--chatapp-subtext);
+}
+
+.message-input__textarea:focus {
+  border-color: var(--chatapp-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--chatapp-primary) 20%, transparent);
+}
+
+.message-input__textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.message-input__send-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--chatapp-primary);
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 50%;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.message-input__send-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--chatapp-primary) 85%, black);
+  transform: scale(1.05);
+}
+
+.message-input__send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.message-input__send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

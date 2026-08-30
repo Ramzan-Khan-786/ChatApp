@@ -1,0 +1,77 @@
+.search-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  height: 100%;
+  overflow: auto;
+}
+
+.search-page__results {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.search-page__card {
+  border: 1px solid var(--chatapp-border);
+  border-radius: 10px;
+  background: var(--chatapp-surface);
+  padding: 16px;
+  transition: box-shadow 0.15s ease;
+}
+
+.search-page__card:hover {
+  box-shadow: var(--chatapp-shadow-sm);
+}
+
+.search-page__cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.search-page__cardName {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-page__cardUsername {
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-page__cardBio {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.search-page__cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.search-page__empty {
+  border: 1px dashed var(--chatapp-border);
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--chatapp-subtext);
+  background: var(--chatapp-surface);
+}

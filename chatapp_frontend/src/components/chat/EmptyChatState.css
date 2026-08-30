@@ -1,0 +1,41 @@
+.empty-chat-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  background: var(--chatapp-surface);
+}
+
+.empty-chat-state__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 48px 24px;
+}
+
+.empty-chat-state__icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--chatapp-primary) 10%, transparent);
+  color: var(--chatapp-primary);
+  margin-bottom: 24px;
+}
+
+.empty-chat-state__title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+  margin: 0 0 8px 0;
+}
+
+.empty-chat-state__subtitle {
+  font-size: 15px;
+  color: var(--chatapp-subtext);
+  margin: 0;
+}

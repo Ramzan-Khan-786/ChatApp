@@ -1,0 +1,122 @@
+.auth-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(135deg, #075e54 0%, #128c7e 50%, #25d366 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--chatapp-surface);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.auth-card__header {
+  padding: 32px 32px 0;
+  text-align: center;
+}
+
+.auth-card__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--chatapp-primary);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.auth-card__title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--chatapp-text);
+  margin: 0 0 4px;
+}
+
+.auth-card__subtitle {
+  font-size: 14px;
+  color: var(--chatapp-subtext);
+  margin: 0;
+}
+
+.auth-card__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--chatapp-border);
+  margin-top: 24px;
+}
+
+.auth-card__tab {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.auth-card__tab:hover {
+  color: var(--chatapp-text);
+}
+
+.auth-card__tab--active {
+  color: var(--chatapp-primary);
+  border-bottom-color: var(--chatapp-primary);
+}
+
+.auth-card__body {
+  padding: 24px 32px 32px;
+}
+
+.auth-card__banner {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.auth-card__banner--error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.auth-card__banner--success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
+}
+
+.auth-card__footer {
+  padding: 16px 32px;
+  border-top: 1px solid var(--chatapp-border);
+  text-align: center;
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 16px;
+  }
+
+  .auth-card__header {
+    padding: 24px 24px 0;
+  }
+
+  .auth-card__body {
+    padding: 20px 24px 24px;
+  }
+}

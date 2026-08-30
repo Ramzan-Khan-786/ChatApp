@@ -1,0 +1,210 @@
+.message-bubble {
+  display: flex;
+  margin-bottom: 4px;
+  position: relative;
+}
+
+.message-bubble--own {
+  justify-content: flex-end;
+}
+
+.message-bubble--other {
+  justify-content: flex-start;
+}
+
+.message-bubble__content {
+  max-width: 65%;
+  min-width: 80px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  position: relative;
+  word-wrap: break-word;
+  transition: background 0.15s;
+}
+
+.message-bubble--own .message-bubble__content {
+  background: var(--chatapp-message-outgoing);
+  border-top-right-radius: 2px;
+}
+
+.message-bubble--other .message-bubble__content {
+  background: var(--chatapp-message-incoming);
+  border-top-left-radius: 2px;
+}
+
+.message-bubble--own .message-bubble__content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -8px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid var(--chatapp-message-outgoing);
+  border-top: 8px solid transparent;
+}
+
+.message-bubble--other .message-bubble__content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -8px;
+  width: 0;
+  height: 0;
+  border-right: 8px solid var(--chatapp-message-incoming);
+  border-top: 8px solid transparent;
+}
+
+.message-bubble__sender {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--chatapp-primary);
+  margin-bottom: 2px;
+}
+
+.message-bubble__text {
+  font-size: 14px;
+  color: var(--chatapp-text);
+  line-height: 1.4;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.message-bubble__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--chatapp-subtext);
+  margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.message-bubble__time {
+  color: var(--chatapp-subtext);
+}
+
+.message-bubble__edited {
+  font-style: italic;
+  color: var(--chatapp-subtext);
+}
+
+.message-bubble__status {
+  color: var(--chatapp-subtext);
+  font-size: 12px;
+}
+
+.message-bubble__status--sent {
+  color: var(--chatapp-subtext);
+}
+
+.message-bubble__status--delivered {
+  color: var(--chatapp-subtext);
+}
+
+.message-bubble__status--read {
+  color: var(--chatapp-online);
+}
+
+.message-bubble__attachments {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.message-bubble__attachment-link {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--chatapp-surface);
+  color: var(--chatapp-primary);
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid var(--chatapp-border);
+  transition: background 0.2s;
+}
+
+.message-bubble__attachment-link:hover {
+  background: var(--chatapp-hover);
+}
+
+.message-bubble__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.message-bubble__reaction-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--chatapp-surface);
+  border: 1px solid var(--chatapp-border);
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.message-bubble__reaction-pill:hover {
+  background: var(--chatapp-hover);
+  border-color: var(--chatapp-primary);
+}
+
+.message-bubble__reaction-count {
+  font-size: 11px;
+  color: var(--chatapp-subtext);
+}
+
+.message-bubble__actions {
+  position: absolute;
+  top: 4px;
+  display: none;
+  gap: 2px;
+  background: var(--chatapp-surface);
+  border: 1px solid var(--chatapp-border);
+  border-radius: 4px;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.message-bubble--own .message-bubble__actions {
+  right: 8px;
+}
+
+.message-bubble--other .message-bubble__actions {
+  left: 8px;
+}
+
+.message-bubble__content:hover .message-bubble__actions {
+  display: flex;
+}
+
+.message-bubble__action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.message-bubble__action-btn:hover {
+  background: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.message-bubble__action-btn--delete:hover {
+  color: #ef4444;
+}

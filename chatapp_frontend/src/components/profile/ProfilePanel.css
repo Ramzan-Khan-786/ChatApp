@@ -1,0 +1,277 @@
+.profile-panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(11, 20, 26, 0.4);
+  animation: profile-overlay-in 0.25s ease;
+}
+
+.profile-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 360px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--chatapp-surface);
+  box-shadow: -4px 0 12px rgba(11, 20, 26, 0.1);
+  animation: profile-slide-in 0.25s ease;
+}
+
+.profile-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--chatapp-border);
+}
+
+.profile-panel__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+}
+
+.profile-panel__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-panel__close:hover {
+  background-color: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.profile-panel__content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 20px;
+}
+
+.profile-panel__avatar-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.profile-panel__avatar-wrapper {
+  position: relative;
+  cursor: pointer;
+  border-radius: 9999px;
+}
+
+.profile-panel__avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: rgba(11, 20, 26, 0.5);
+  color: #ffffff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.profile-panel__avatar-wrapper:hover .profile-panel__avatar-overlay {
+  opacity: 1;
+}
+
+.profile-panel__info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile-panel__info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--chatapp-subtext);
+}
+
+.profile-panel__info-item svg {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.profile-panel__info-label {
+  display: block;
+  font-size: 12px;
+  color: var(--chatapp-subtext);
+  margin-bottom: 2px;
+}
+
+.profile-panel__info-value {
+  margin: 0;
+  font-size: 14px;
+  color: var(--chatapp-text);
+}
+
+.profile-panel__info-username {
+  font-size: 14px;
+  color: var(--chatapp-subtext);
+}
+
+.profile-panel__edit-btn {
+  margin-top: 8px;
+}
+
+.profile-panel__edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.profile-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profile-panel__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--chatapp-subtext);
+}
+
+.profile-panel__input,
+.profile-panel__textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--chatapp-border);
+  border-radius: 6px;
+  background-color: var(--chatapp-surface);
+  color: var(--chatapp-text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.profile-panel__input:focus,
+.profile-panel__textarea:focus {
+  border-color: var(--chatapp-primary);
+}
+
+.profile-panel__textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.profile-panel__edit-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.profile-panel__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-panel__btn--primary {
+  background-color: var(--chatapp-primary);
+  color: #ffffff;
+}
+
+.profile-panel__btn--primary:hover {
+  background-color: var(--chatapp-primary-dark);
+}
+
+.profile-panel__btn--secondary {
+  background-color: var(--chatapp-hover);
+  color: var(--chatapp-text);
+}
+
+.profile-panel__btn--secondary:hover {
+  background-color: var(--chatapp-active);
+}
+
+.profile-panel__btn--danger {
+  background-color: transparent;
+  color: #ea4335;
+  border: 1px solid #ea4335;
+}
+
+.profile-panel__btn--danger:hover {
+  background-color: rgba(234, 67, 53, 0.08);
+}
+
+.profile-panel__section {
+  padding: 20px 0;
+  border-top: 1px solid var(--chatapp-border);
+}
+
+.profile-panel__section--danger {
+  border-top-color: rgba(234, 67, 53, 0.3);
+}
+
+.profile-panel__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--chatapp-text);
+}
+
+.profile-panel__password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-panel__delete-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-panel__delete-text {
+  margin: 0;
+  font-size: 13px;
+  color: var(--chatapp-subtext);
+}
+
+@keyframes profile-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes profile-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}

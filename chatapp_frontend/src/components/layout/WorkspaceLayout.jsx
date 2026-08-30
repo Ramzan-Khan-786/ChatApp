@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
+import './WorkspaceLayout.css';
 
 const navItems = [
   { label: 'Messages', to: '/app' },
@@ -29,12 +30,9 @@ export default function WorkspaceLayout() {
   return (
     <div className="workspace-shell">
       <header className="workspace-toolbar">
-        <div className="workspace-toolbar__brandWrap">
-          <span className="workspace-toolbar__brandMark">C</span>
-          <div>
-            <span className="workspace-toolbar__brand">ChatApp</span>
-            <span className="workspace-toolbar__subbrand">Private messages</span>
-          </div>
+        <div className="workspace-toolbar__brand">
+          <span className="workspace-toolbar__logo">C</span>
+          <span className="workspace-toolbar__name">ChatApp</span>
         </div>
 
         <nav className="workspace-toolbar__nav" aria-label="Main navigation">
@@ -52,24 +50,26 @@ export default function WorkspaceLayout() {
         </nav>
 
         <div className="workspace-toolbar__actions">
-          <div className="workspace-toolbar__userChip" title={displayName}>
-            <span className="workspace-toolbar__avatar">{displayName.charAt(0).toUpperCase()}</span>
-            <span>{displayName}</span>
-          </div>
           <button
             type="button"
             onClick={() => setTheme((current) => (current === 'light' ? 'dark' : 'light'))}
             className="workspace-toolbar__theme"
-            aria-label="Toggle color theme"
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           >
             {theme === 'light' ? 'Dark' : 'Light'}
           </button>
-          <button type="button" onClick={() => void handleLogout()} className="workspace-toolbar__logout">
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="workspace-toolbar__logout"
+          >
             Log out
           </button>
         </div>
       </header>
-      <Outlet />
+      <main className="workspace-content">
+        <Outlet />
+      </main>
     </div>
   );
 }

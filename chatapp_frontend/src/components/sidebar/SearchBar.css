@@ -1,0 +1,56 @@
+.search-bar {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--chatapp-border);
+  flex-shrink: 0;
+}
+
+.search-bar__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  background-color: var(--chatapp-input-bg);
+  border-radius: 8px;
+}
+
+.search-bar__icon {
+  display: flex;
+  color: var(--chatapp-subtext);
+  flex-shrink: 0;
+}
+
+.search-bar__input {
+  flex: 1;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: var(--chatapp-text);
+}
+
+.search-bar__input::placeholder {
+  color: var(--chatapp-subtext);
+}
+
+.search-bar__clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--chatapp-subtext);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.search-bar__clear:hover {
+  background-color: var(--chatapp-border);
+  color: var(--chatapp-text);
+}
